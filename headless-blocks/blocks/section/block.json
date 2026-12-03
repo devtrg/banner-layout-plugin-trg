@@ -1,0 +1,16 @@
+{
+    "name": "acf/section",
+    "title": "Section",
+    "description": "A wrrapper with backgroun and width options",
+    "category": "design",
+    "icon": "align-wide",
+    "acf": 
+    {
+        "mode": "preview",
+        "renderTemplate": "section.php"
+    },
+    "suppports": {
+        "jsx":false,
+        "align": false
+    }
+}
