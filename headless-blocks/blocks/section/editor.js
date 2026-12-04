@@ -30,7 +30,7 @@
 		attributes: {
 			layout:     { type: 'string', default: 'full_bg' },
 			bgType:     { type: 'string', default: 'none' },
-			bgColor:    { type: 'string', default: '#111111' },
+			bgColor:    { type: 'string', default: '' },
 			bgImageUrl: { type: 'string', default: '' },
 			text:       { type: 'string', default: 'dark' },
 			padding:    { type: 'string', default: 'md' }
@@ -41,7 +41,7 @@
 			var set = props.setAttributes;
 
 			var style = { padding: '24px', border: '1px dashed #999' };
-			if ( a.bgType === 'color' ) {
+			if ( a.bgType === 'color' && a.bgColor ) {
 				style.background = a.bgColor;
 			}
 			if ( a.bgType === 'image' && a.bgImageUrl ) {
@@ -84,7 +84,7 @@
 					colors: palette,
 					value: a.bgColor,
 					clearable: false,
-					onChange: function ( v ) { set( { bgColor: v || '#111111' } ); }
+					onChange: function ( v ) { set( { bgColor: v || '' } ); }
 				} ) );
 			}
 

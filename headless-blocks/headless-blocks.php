@@ -31,7 +31,12 @@ function hl_page_data( $post_id ) {
 	static $cache = [];
 
 	if ( ! isset( $cache[ $post_id ] ) ) {
-		$post   = get_post( $post_id );
+		$post = get_post( $post_id );
+
+		if ( ! $post ) {
+			return [ 'blocks' => [], 'css' => '' ];
+		}
+
 		$blocks = hl_clean_blocks( parse_blocks( $post->post_content ) );
 
 		$css = '';
@@ -48,14 +53,17 @@ function hl_page_data( $post_id ) {
 add_action( 'rest_api_init', function () {
 
 	foreach ( [ 'page', 'post' ] as $type ) {
-		register_rest_field( $type, 'blocks', [
-			'get_callback' => function ( $object ) {
+		register_rest_field( $type, 'headless_blocks', [
+			'get_callback' => function ( $object, $field, $request ) {
+				// The block editor loads with context=edit: skip the heavy work there
+				if ( $request->get_param( 'context' ) === 'edit' ) return null;
 				return hl_page_data( $object['id'] )['blocks'];
 			},
 		] );
 
-		register_rest_field( $type, 'block_styles', [
-			'get_callback' => function ( $object ) {
+		register_rest_field( $type, 'headless_styles', [
+			'get_callback' => function ( $object, $field, $request ) {
+				if ( $request->get_param( 'context' ) === 'edit' ) return null;
 				return hl_page_data( $object['id'] )['css'];
 			},
 		] );
@@ -84,11 +92,13 @@ add_action( 'rest_api_init', function () {
 
 // Load the Section block in the editor
 add_action( 'enqueue_block_editor_assets', function () {
+	$file = __DIR__ . '/blocks/section/editor.js';
+
 	wp_enqueue_script(
 		'hl-section-editor',
 		plugins_url( 'blocks/section/editor.js', __FILE__ ),
 		[ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components' ],
-		'1.0',
+		file_exists( $file ) ? filemtime( $file ) : '1.0',
 		true
 	);
 } );
